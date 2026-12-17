@@ -1,0 +1,41 @@
+# Exemple de configuration Nginx pour samuelnkenkeeyebe.online
+# Copier dans /etc/nginx/sites-available/samuelnkenkeeyebe.online puis activer, puis certbot --nginx
+
+server {
+    listen 80;
+    server_name samuelnkenkeeyebe.online www.samuelnkenkeeyebe.online;
+    return 301 https://samuelnkenkeeyebe.online$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name www.samuelnkenkeeyebe.online;
+    # ssl_certificate / ssl_certificate_key ajoutés par certbot
+    return 301 https://samuelnkenkeeyebe.online$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name samuelnkenkeeyebe.online;
+    root /var/www/samuelnkenkeeyebe.online;
+    index index.html;
+    # ssl_certificate / ssl_certificate_key ajoutés par certbot
+
+    error_page 404 /404.html;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml application/xml;
+
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+
+    location / { try_files $uri $uri/ =404; }
+
+    location ~* \.(?:css|js|webp|jpg|jpeg|png|svg|woff2)$ {
+        expires 30d;
+        add_header Cache-Control "public, max-age=2592000";
+        try_files $uri =404;
+    }
+}
